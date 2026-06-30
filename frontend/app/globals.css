@@ -1,0 +1,144 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* ── Palette ──────────────────────────────────────────── */
+  --bg:           #07090f;
+  --bg2:          #0b0e18;
+  --surface:      #0e1220;
+  --card:         #111827;
+  --card2:        #161f34;
+  --glass:        rgba(255,255,255,0.03);
+
+  /* ── Borders ──────────────────────────────────────────── */
+  --border:       rgba(255,255,255,0.06);
+  --border2:      rgba(255,255,255,0.10);
+  --border3:      rgba(255,255,255,0.16);
+
+  /* ── Signal colors ────────────────────────────────────── */
+  --buy:          #00FF88;
+  --buy-dim:      rgba(0,255,136,0.10);
+  --buy-glow:     rgba(0,255,136,0.30);
+  --sell:         #FF2D55;
+  --sell-dim:     rgba(255,45,85,0.10);
+  --sell-glow:    rgba(255,45,85,0.30);
+  --hold:         #FFAB00;
+  --hold-dim:     rgba(255,171,0,0.10);
+
+  /* ── Accent ───────────────────────────────────────────── */
+  --accent:       #00D4FF;
+  --accent-dim:   rgba(0,212,255,0.12);
+  --accent2:      #7C3AED;
+
+  /* ── Text ─────────────────────────────────────────────── */
+  --text:         #F0F4FF;
+  --text2:        #8899BB;
+  --text3:        #3D4E6A;
+
+  /* ── Fonts ────────────────────────────────────────────── */
+  --f-display: 'Bebas Neue', sans-serif;
+  --f-body:    'Plus Jakarta Sans', sans-serif;
+  --f-mono:    'JetBrains Mono', monospace;
+
+  /* ── Shape ────────────────────────────────────────────── */
+  --r:   8px;
+  --r2: 14px;
+  --r3: 20px;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--f-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border3); border-radius: 2px; }
+
+/* ── Layout ───────────────────────────────────────────────────── */
+.layout        { display: flex; min-height: 100vh; }
+.sidebar       { width: 224px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; height: 100vh; display: flex; flex-direction: column; z-index: 50; overflow-y: auto; }
+.main          { margin-left: 224px; flex: 1; padding: 32px 36px; min-height: 100vh; }
+
+/* ── Sidebar pieces ───────────────────────────────────────────── */
+.logo-wrap     { padding: 28px 20px 24px; border-bottom: 1px solid var(--border); }
+.logo-mark     { font-family: var(--f-display); font-size: 26px; letter-spacing: 2px; background: linear-gradient(135deg, var(--accent), var(--buy)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.logo-sub      { font-family: var(--f-mono); font-size: 10px; color: var(--text3); letter-spacing: 2px; margin-top: 2px; text-transform: uppercase; }
+
+.nav-group     { padding: 20px 12px 8px; }
+.nav-label     { font-family: var(--f-mono); font-size: 9px; letter-spacing: 2px; color: var(--text3); text-transform: uppercase; padding: 0 8px; margin-bottom: 6px; }
+.nav-link      { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: var(--r); color: var(--text2); font-size: 13.5px; font-weight: 500; text-decoration: none; transition: all 0.15s; cursor: pointer; }
+.nav-link:hover{ background: var(--glass); color: var(--text); }
+.nav-link.on   { background: var(--accent-dim); color: var(--accent); }
+
+.sidebar-foot  { margin-top: auto; padding: 16px 12px; border-top: 1px solid var(--border); }
+
+/* ── Page header ──────────────────────────────────────────────── */
+.ph            { margin-bottom: 28px; }
+.ph-title      { font-family: var(--f-display); font-size: 38px; letter-spacing: 2px; line-height: 1; }
+.ph-sub        { color: var(--text2); font-size: 13px; margin-top: 6px; font-family: var(--f-mono); }
+
+/* ── Cards ────────────────────────────────────────────────────── */
+.card          { background: var(--card); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px; }
+.card-label    { font-family: var(--f-mono); font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; }
+
+/* ── Signal badge ─────────────────────────────────────────────── */
+.sig           { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 6px; font-family: var(--f-mono); font-size: 11px; font-weight: 600; letter-spacing: 1px; }
+.sig.buy       { background: var(--buy-dim);  color: var(--buy);  border: 1px solid rgba(0,255,136,0.25); }
+.sig.sell      { background: var(--sell-dim); color: var(--sell); border: 1px solid rgba(255,45,85,0.25); }
+.sig.hold      { background: var(--hold-dim); color: var(--hold); border: 1px solid rgba(255,171,0,0.25); }
+
+/* ── Stats ────────────────────────────────────────────────────── */
+.stats         { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.stat-box      { background: var(--card2); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; }
+.stat-v        { font-family: var(--f-mono); font-size: 22px; font-weight: 600; margin-top: 6px; }
+.stat-v.buy    { color: var(--buy); }
+.stat-v.sell   { color: var(--sell); }
+.stat-v.acc    { color: var(--accent); }
+
+/* ── Button ───────────────────────────────────────────────────── */
+.btn           { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: var(--r); font-family: var(--f-body); font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; letter-spacing: 0.3px; }
+.btn-accent    { background: var(--accent); color: #000; }
+.btn-accent:hover { filter: brightness(1.1); }
+.btn-ghost     { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: var(--glass); color: var(--text); border-color: var(--border3); }
+.btn-buy       { background: var(--buy-dim);  color: var(--buy);  border: 1px solid rgba(0,255,136,0.25); }
+.btn-sell      { background: var(--sell-dim); color: var(--sell); border: 1px solid rgba(255,45,85,0.25); }
+
+/* ── Input ────────────────────────────────────────────────────── */
+.inp           { background: var(--card2); border: 1px solid var(--border2); border-radius: var(--r); color: var(--text); font-family: var(--f-body); font-size: 13.5px; padding: 9px 14px; width: 100%; outline: none; transition: border-color 0.15s; }
+.inp:focus     { border-color: var(--accent); }
+.inp::placeholder { color: var(--text3); }
+
+/* ── Table ────────────────────────────────────────────────────── */
+.tbl           { width: 100%; border-collapse: collapse; }
+.tbl th        { padding: 10px 14px; text-align: left; font-family: var(--f-mono); font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+.tbl td        { padding: 12px 14px; font-size: 13.5px; border-bottom: 1px solid var(--border); color: var(--text2); }
+.tbl tr:hover td { background: var(--glass); }
+.mono          { font-family: var(--f-mono) !important; color: var(--text) !important; }
+
+/* ── Score bar ────────────────────────────────────────────────── */
+.score-bar     { height: 4px; background: var(--card2); border-radius: 2px; overflow: hidden; }
+.score-fill    { height: 100%; border-radius: 2px; background: linear-gradient(90deg,var(--sell),var(--hold),var(--buy)); transition: width 0.6s ease; }
+
+/* ── Loader ───────────────────────────────────────────────────── */
+.spinner       { width: 28px; height: 28px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+.loader-c      { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 60px; color: var(--text2); font-family: var(--f-mono); font-size: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Util ─────────────────────────────────────────────────────── */
+.pos { color: var(--buy) !important; }
+.neg { color: var(--sell) !important; }
+.neu { color: var(--hold) !important; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+.fade { animation: fadeUp 0.3s ease; }
+
+/* ── Recharts ─────────────────────────────────────────────────── */
+.recharts-cartesian-axis-tick-value { fill: var(--text3) !important; font-size: 10px !important; font-family: 'JetBrains Mono' !important; }
+.recharts-default-tooltip { background: var(--card2) !important; border: 1px solid var(--border2) !important; border-radius: var(--r) !important; font-family: 'JetBrains Mono' !important; font-size: 11px !important; color: var(--text) !important; }

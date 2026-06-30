@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TradeMindAI — AI-Powered Stock Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04060F;
+  --bg2:#060B1A;
+  --surface:#0A0F1E;
+  --card:#0D1326;
+  --card2:#101828;
+  --cyan:#00D4FF;
+  --cyan-dim:rgba(0,212,255,0.10);
+  --cyan-line:rgba(0,212,255,0.20);
+  --buy:#00E676;
+  --buy-dim:rgba(0,230,118,0.10);
+  --sell:#FF4D6D;
+  --sell-dim:rgba(255,77,109,0.10);
+  --hold:#FBC02D;
+  --line:rgba(255,255,255,0.05);
+  --line2:rgba(255,255,255,0.08);
+  --t1:#E6EDF7;
+  --t2:#94A3B8;
+  --t3:#64748B;
+  --f-head:'Exo 2',sans-serif;
+  --f-body:'DM Sans',sans-serif;
+  --f-mono:'Fira Code',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--cyan-line);border-radius:2px}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 48px;height:64px;
+  background:rgba(4,6,15,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line);
+}
+.nav-logo{
+  font-family:var(--f-head);font-size:18px;font-weight:800;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--t1);text-decoration:none;
+}
+.nav-logo span{color:var(--cyan)}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{
+  font-size:13px;color:var(--t2);text-decoration:none;
+  font-weight:500;letter-spacing:0.3px;
+  transition:color 0.15s;
+}
+.nav-links a:hover{color:var(--t1)}
+.nav-cta{
+  background:var(--cyan);color:#000;
+  font-family:var(--f-head);font-size:12px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;
+  padding:9px 22px;border-radius:5px;
+  text-decoration:none;transition:filter 0.15s;
+}
+.nav-cta:hover{filter:brightness(1.1)}
+
+/* ── TICKER STRIP ── */
+.ticker{
+  position:fixed;top:64px;left:0;right:0;z-index:99;
+  background:rgba(0,212,255,0.05);
+  border-bottom:1px solid var(--cyan-line);
+  overflow:hidden;height:32px;display:flex;align-items:center;
+}
+.ticker-inner{
+  display:flex;gap:0;white-space:nowrap;
+  animation:ticker 30s linear infinite;
+}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick-item{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:0 24px;font-family:var(--f-mono);font-size:10px;
+  border-right:1px solid var(--line2);height:32px;
+}
+.tick-sym{color:var(--t1);font-weight:500;letter-spacing:0.5px}
+.tick-price{color:var(--t2)}
+.tick-sig{font-size:9px;font-weight:600;letter-spacing:1px;padding:1px 6px;border-radius:2px}
+.tick-sig.b{background:var(--buy-dim);color:var(--buy);border:1px solid rgba(0,230,118,0.2)}
+.tick-sig.s{background:var(--sell-dim);color:var(--sell);border:1px solid rgba(255,77,109,0.2)}
+.tick-sig.h{background:rgba(251,192,45,0.1);color:var(--hold);border:1px solid rgba(251,192,45,0.2)}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;padding-top:120px;
+  display:flex;align-items:center;
+  padding-left:60px;padding-right:0;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background:radial-gradient(ellipse 60% 70% at 70% 50%,rgba(0,30,80,0.4),transparent);
+  pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;
+  top:50%;left:0;transform:translateY(-50%);
+  width:1px;height:60%;
+  background:linear-gradient(180deg,transparent,var(--cyan-line),transparent);
+}
+.hero-left{flex:0 0 42%;padding-right:40px;position:relative;z-index:2}
+.hero-right{flex:1;display:flex;justify-content:center;align-items:center;position:relative}
+
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:4px;
+  background:var(--cyan-dim);border:1px solid var(--cyan-line);
+  font-family:var(--f-mono);font-size:10px;color:var(--cyan);
+  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px;
+}
+.hero-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+.hero-h1{
+  font-family:var(--f-head);
+  font-size:clamp(34px,4vw,54px);
+  font-weight:800;line-height:1.08;
+  letter-spacing:-0.5px;
+  color:var(--t1);margin-bottom:20px;
+}
+.hero-h1 .hl{
+  background:linear-gradient(135deg,var(--cyan),var(--buy));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+.hero-desc{
+  font-size:15px;color:var(--t2);line-height:1.7;
+  max-width:440px;margin-bottom:32px;font-weight:300;
+}
+
+.hero-ctas{display:flex;align-items:center;gap:14px;margin-bottom:40px}
+.btn-primary{
+  background:var(--cyan);color:#000;
+  font-family:var(--f-head);font-size:13px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  padding:13px 28px;border-radius:6px;
+  border:none;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:filter 0.15s,transform 0.15s;
+}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-ghost{
+  border:1px solid var(--line2);color:var(--t2);background:transparent;
+  font-size:13px;font-weight:500;padding:12px 24px;
+  border-radius:6px;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:border-color 0.15s,color 0.15s;
+}
+.btn-ghost:hover{border-color:var(--cyan-line);color:var(--t1)}
+
+.hero-stats{display:flex;gap:32px}
+.hstat{border-left:2px solid var(--cyan-line);padding-left:16px}
+.hstat-val{font-family:var(--f-mono);font-size:22px;font-weight:500;color:var(--t1)}
+.hstat-lbl{font-size:11px;color:var(--t3);margin-top:2px;font-family:var(--f-mono);letter-spacing:0.5px}
+
+/* ── HUD Canvas ── */
+#hud-canvas{display:block;max-width:560px;width:100%}
+.hud-labels{
+  position:absolute;right:20px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:12px;
+}
+.hud-label{
+  display:flex;flex-direction:column;align-items:flex-end;
+  padding:6px 10px;background:rgba(13,19,38,0.85);
+  border:1px solid var(--line2);border-radius:5px;
+  backdrop-filter:blur(8px);
+}
+.hl-key{font-family:var(--f-mono);font-size:8px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase}
+.hl-val{font-family:var(--f-mono);font-size:13px;font-weight:500;margin-top:1px}
+
+/* ── MODELS STRIP ── */
+.models-strip{
+  display:flex;gap:1px;background:var(--line);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:0;
+}
+.model-card{
+  flex:1;background:var(--surface);
+  padding:24px 28px;
+  border-right:1px solid var(--line);
+  position:relative;overflow:hidden;
+}
+.model-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--mc-color,var(--cyan));
+  opacity:0.6;
+}
+.model-card:last-child{border-right:none}
+.mc-icon{font-family:var(--f-mono);font-size:10px;color:var(--mc-color,var(--cyan));letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.mc-title{font-family:var(--f-head);font-size:17px;font-weight:700;color:var(--t1);margin-bottom:6px}
+.mc-desc{font-size:12px;color:var(--t2);line-height:1.5}
+.mc-weight{
+  position:absolute;bottom:18px;right:20px;
+  font-family:var(--f-mono);font-size:18px;font-weight:500;
+  color:var(--mc-color,var(--cyan));opacity:0.3;
+}
+
+/* ── SECTION ── */
+section{padding:80px 60px}
+.section-eye{
+  font-family:var(--f-mono);font-size:10px;color:var(--t3);
+  letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;
+}
+.section-h{
+  font-family:var(--f-head);font-size:clamp(26px,3vw,40px);
+  font-weight:800;color:var(--t1);letter-spacing:-0.3px;
+  margin-bottom:12px;
+}
+.section-sub{font-size:14px;color:var(--t2);max-width:520px;line-height:1.7}
+
+/* ── FEATURES GRID ── */
+.features-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--line);border:1px solid var(--line);
+  border-radius:12px;overflow:hidden;margin-top:48px;
+}
+.feat-card{
+  background:var(--card);padding:32px 28px;
+  position:relative;cursor:default;
+  transition:background 0.15s;
+}
+.feat-card:hover{background:var(--card2)}
+.feat-num{
+  font-family:var(--f-mono);font-size:11px;color:var(--t3);
+  letter-spacing:2px;margin-bottom:16px;
+}
+.feat-icon{
+  width:40px;height:40px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:16px;font-size:18px;
+}
+.feat-title{font-family:var(--f-head);font-size:17px;font-weight:700;color:var(--t1);margin-bottom:8px}
+.feat-desc{font-size:13px;color:var(--t2);line-height:1.6}
+.feat-tag{
+  display:inline-flex;align-items:center;
+  margin-top:16px;padding:3px 9px;border-radius:3px;
+  font-family:var(--f-mono);font-size:9px;font-weight:600;letter-spacing:1px;
+}
+
+/* ── HOW IT WORKS ── */
+.how-bg{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:48px;position:relative}
+.steps::before{
+  content:'';position:absolute;top:28px;left:calc(16.66% + 20px);
+  right:calc(16.66% + 20px);height:1px;
+  background:linear-gradient(90deg,var(--cyan-line),var(--cyan-line));
+}
+.step{position:relative;text-align:center;padding-top:8px}
+.step-num{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--card);border:1px solid var(--cyan-line);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;
+  font-family:var(--f-mono);font-size:16px;font-weight:500;color:var(--cyan);
+}
+.step-title{font-family:var(--f-head);font-size:18px;font-weight:700;color:var(--t1);margin-bottom:10px}
+.step-desc{font-size:13px;color:var(--t2);line-height:1.6;max-width:240px;margin:0 auto}
+
+/* ── CTA BANNER ── */
+.cta-banner{
+  text-align:center;padding:80px 60px;
+  background:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(0,30,60,0.6),transparent);
+  border-top:1px solid var(--line);position:relative;overflow:hidden;
+}
+.cta-h{font-family:var(--f-head);font-size:clamp(26px,3vw,42px);font-weight:800;color:var(--t1);margin-bottom:16px}
+.cta-sub{font-size:14px;color:var(--t2);margin-bottom:32px}
+
+/* ── FOOTER ── */
+footer{
+  border-top:1px solid var(--line);padding:32px 60px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.footer-logo{font-family:var(--f-head);font-size:14px;font-weight:700;letter-spacing:3px;color:var(--t1);text-transform:uppercase}
+.footer-logo span{color:var(--cyan)}
+.footer-links{display:flex;gap:24px}
+.footer-links a{font-size:12px;color:var(--t3);text-decoration:none;transition:color 0.15s}
+.footer-links a:hover{color:var(--t1)}
+.footer-copy{font-family:var(--f-mono);font-size:10px;color:var(--t3);letter-spacing:0.5px}
+
+/* ── Disclaimer ── */
+.disclaimer{
+  margin:24px 60px 0;padding:12px 18px;
+  background:rgba(251,192,45,0.05);border:1px solid rgba(251,192,45,0.15);
+  border-radius:6px;font-size:11px;color:var(--t3);line-height:1.6;
+  font-family:var(--f-mono);text-align:center;
+}
+.disclaimer b{color:var(--hold)}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="#" class="nav-logo">Trade<span>Mind</span>AI</a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#models">ML Models</a>
+    <a href="/dashboard">Dashboard</a>
+  </div>
+  <a href="/dashboard" class="nav-cta">Launch App →</a>
+</nav>
+
+<!-- ── TICKER ── -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker-inner"></div>
+</div>
+
+<!-- ── HERO ── -->
+<section class="hero" id="hero">
+  <div class="hero-left">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      NSE India · 4 AI Models · Real-time Analysis
+    </div>
+
+    <h1 class="hero-h1">
+      Predict.<br>
+      Analyze.<br>
+      <span class="hl">Trade Smarter.</span>
+    </h1>
+
+    <p class="hero-desc">
+      TradeMindAI combines <strong style="color:var(--t1)">Random Forest</strong>,
+      <strong style="color:var(--t1)">LSTM deep learning</strong>, and
+      <strong style="color:var(--t1)">FinBERT NLP</strong> to generate
+      data-driven BUY · SELL · HOLD signals for 15 NSE stocks — powered by
+      5 years of historical market data and 22 technical indicators.
+    </p>
+
+    <div class="hero-ctas">
+      <a href="/dashboard" class="btn-primary">Start Analyzing →</a>
+      <a href="#how" class="btn-ghost">How it works</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-val">15</div>
+        <div class="hstat-lbl">NSE Stocks</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">4</div>
+        <div class="hstat-lbl">AI Models</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">11,890</div>
+        <div class="hstat-lbl">Training Rows</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">22</div>
+        <div class="hstat-lbl">Indicators</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <canvas id="hud-canvas" width="560" height="560"></canvas>
+    <div class="hud-labels">
+      <div class="hud-label"><span class="hl-key">RSI (14)</span><span class="hl-val" style="color:var(--buy)">38.7</span></div>
+      <div class="hud-label"><span class="hl-key">MACD</span><span class="hl-val" style="color:var(--sell)">−51.2</span></div>
+      <div class="hud-label"><span class="hl-key">TCS Price</span><span class="hl-val" style="color:var(--cyan)">₹3,842</span></div>
+      <div class="hud-label"><span class="hl-key">Composite</span><span class="hl-val" style="color:var(--buy)">74/100</span></div>
+      <div class="hud-label"><span class="hl-key">FinBERT</span><span class="hl-val" style="color:var(--buy)">Bullish</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MODELS STRIP ── -->
+<div class="models-strip" id="models">
+  <div class="model-card" style="--mc-color:var(--cyan)">
+    <div class="mc-icon">// MODEL 01</div>
+    <div class="mc-title">Random Forest</div>
+    <div class="mc-desc">300 decision trees vote on BUY/SELL/HOLD using 22 technical indicators. Balanced class weights for fair signal distribution.</div>
+    <div class="mc-weight">45%</div>
+  </div>
+  <div class="model-card" style="--mc-color:var(--buy)">
+    <div class="mc-icon">// MODEL 02</div>
+    <div class="mc-title">LSTM Network</div>
+    <div class="mc-desc">PyTorch LSTM processes 60-day price sequences to forecast 7-day trend direction. Captures temporal patterns RF cannot.</div>
+    <div class="mc-weight">30%</div>
+  </div>
+  <div class="model-card" style="--mc-color:var(--hold)">
+    <div class="mc-icon">// MODEL 03</div>
+    <div class="mc-title">Linear Regression</div>
+    <div class="mc-desc">Baseline price target model predicting next-day closing price. R² score 0.9988 on NSE historical data.</div>
+    <div class="mc-weight">25%</div>
+  </div>
+  <div class="model-card" style="--mc-color:#A78BFA">
+    <div class="mc-icon">// MODEL 04</div>
+    <div class="mc-title">FinBERT NLP</div>
+    <div class="mc-desc">HuggingFace transformer pre-trained on 10M+ financial sentences. Scores news headlines as Bullish / Bearish / Neutral.</div>
+    <div class="mc-weight">NLP</div>
+  </div>
+</div>
+
+<!-- ── FEATURES ── -->
+<section id="features">
+  <div class="section-eye">Platform Features</div>
+  <h2 class="section-h">Everything you need to analyze NSE stocks</h2>
+  <p class="section-sub">From raw yfinance data to actionable BUY/SELL signals — TradeMindAI handles the entire pipeline automatically.</p>
+
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-num">01</div>
+      <div class="feat-icon" style="background:var(--cyan-dim);color:var(--cyan)">⚡</div>
+      <div class="feat-title">Composite Signal Engine</div>
+      <div class="feat-desc">Weighted combination of 3 ML models (RF 45% + LSTM 30% + LR 25%) produces a single confidence-scored BUY/SELL/HOLD signal from 0–100.</div>
+      <div class="feat-tag" style="background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan-line)">CORE FEATURE</div>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-num">02</div>
+      <div class="feat-icon" style="background:var(--buy-dim);color:var(--buy)">📡</div>
+      <div class="feat-title">Market Scan</div>
+      <div class="feat-desc">One click scans all 15 NSE stocks simultaneously. See every stock's signal, score, and RSI in a sortable table. Filter by BUY only to find opportunities instantly.</div>
+      <div class="feat-tag" style="background:var(--buy-dim);color:var(--buy);border:1px solid rgba(0,230,118,0.2)">POPULAR</div>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-num">03</div>
+      <div class="feat-icon" style="background:rgba(167,139,250,0.1);color:#A78BFA">🧠</div>
+      <div class="feat-title">FinBERT Sentiment</div>
+      <div class="feat-desc">ProsusAI/finbert reads live news headlines and understands financial language — "raising guidance" = Bullish, "margin compression" = Bearish. Sentiment overlays composite signal.</div>
+      <div class="feat-tag" style="background:rgba(167,139,250,0.1);color:#A78BFA;border:1px solid rgba(167,139,250,0.2)">NLP AI</div>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-num">04</div>
+      <div class="feat-icon" style="background:var(--sell-dim);color:var(--sell)">📊</div>
+      <div class="feat-title">Backtesting Engine</div>
+      <div class="feat-desc">Simulate the ML strategy on 1–5 years of historical data. Calculates total return, alpha vs buy-and-hold, Sharpe ratio, win rate, and maximum drawdown with equity curve chart.</div>
+      <div class="feat-tag" style="background:var(--sell-dim);color:var(--sell);border:1px solid rgba(255,77,109,0.2)">QUANT FINANCE</div>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-num">05</div>
+      <div class="feat-icon" style="background:rgba(251,192,45,0.1);color:var(--hold)">📈</div>
+      <div class="feat-title">22 Technical Indicators</div>
+      <div class="feat-desc">RSI, MACD, SMA/EMA (20/50/200), Bollinger Bands, ADX, Stochastic %K/%D, Williams %R, OBV, CMF, ATR, Volume Ratio — all computed automatically via the ta library.</div>
+      <div class="feat-tag" style="background:rgba(251,192,45,0.1);color:var(--hold);border:1px solid rgba(251,192,45,0.2)">INDICATORS</div>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-num">06</div>
+      <div class="feat-icon" style="background:var(--cyan-dim);color:var(--cyan)">🔔</div>
+      <div class="feat-title">Watchlist & Alerts</div>
+      <div class="feat-desc">Save stocks to your personal watchlist. Set price threshold alerts (above/below) or ML signal alerts (BUY/SELL trigger) — all synced to MongoDB via JWT-secured REST API.</div>
+      <div class="feat-tag" style="background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan-line)">PERSONALIZED</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how" class="how-bg">
+  <div class="section-eye">Process</div>
+  <h2 class="section-h">How TradeMindAI works</h2>
+  <p class="section-sub">From raw market data to your final signal — four layers of AI analysis run in under 5 seconds.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Select Stock</div>
+      <div class="step-desc">Choose from 15 NSE-listed stocks. The app fetches up to 2 years of OHLCV data via yfinance automatically — no manual download needed.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">ML Analysis</div>
+      <div class="step-desc">22 technical indicators are computed. Three pre-trained models run in parallel: Random Forest classifies, LSTM forecasts trend, Linear Regression targets price. FinBERT reads the news.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">Get Your Signal</div>
+      <div class="step-desc">A weighted composite score (0–100) is calculated. You get a clear BUY · SELL · HOLD recommendation with model-level transparency, technical snapshot, and sentiment breakdown.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DISCLAIMER ── -->
+<div class="disclaimer">
+  <b>⚠️ Educational & Portfolio Project.</b> TradeMindAI generates signals based on end-of-day historical NSE data using ML pattern recognition. Signals represent statistical tendencies over 3–7 day swing windows — not guaranteed predictions. Not financial advice. Always do your own research before making investment decisions.
+</div>
+
+<!-- ── CTA BANNER ── -->
+<section class="cta-banner">
+  <div class="section-eye" style="text-align:center">Get Started</div>
+  <h2 class="cta-h">Start analyzing NSE stocks today</h2>
+  <p class="cta-sub">Random Forest · LSTM · FinBERT · Backtesting · Free to use</p>
+  <a href="/dashboard" class="btn-primary" style="margin:0 auto;display:inline-flex">Launch TradeMindAI →</a>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">Trade<span>Mind</span>AI</div>
+  <div class="footer-links">
+    <a href="#features">Features</a>
+    <a href="#models">Models</a>
+    <a href="#how">How it works</a>
+    <a href="/dashboard">Dashboard</a>
+  </div>
+  <div class="footer-copy">Built by Jhansi · NSE India · ML + MERN Stack</div>
+</footer>
+
+<script>
+// ── TICKER DATA ──
+const STOCKS = [
+  {sym:'TCS',price:'₹3,842',sig:'BUY',cls:'b'},
+  {sym:'INFY',price:'₹1,421',sig:'HOLD',cls:'h'},
+  {sym:'RELIANCE',price:'₹2,956',sig:'BUY',cls:'b'},
+  {sym:'HDFCBANK',price:'₹1,834',sig:'SELL',cls:'s'},
+  {sym:'WIPRO',price:'₹512',sig:'HOLD',cls:'h'},
+  {sym:'TECHM',price:'₹1,267',sig:'BUY',cls:'b'},
+  {sym:'HCLTECH',price:'₹1,589',sig:'BUY',cls:'b'},
+  {sym:'ICICIBANK',price:'₹1,213',sig:'SELL',cls:'s'},
+  {sym:'BAJFINANCE',price:'₹7,241',sig:'HOLD',cls:'h'},
+  {sym:'TITAN',price:'₹3,512',sig:'BUY',cls:'b'},
+  {sym:'ADANIENT',price:'₹2,187',sig:'SELL',cls:'s'},
+  {sym:'MARUTI',price:'₹12,840',sig:'HOLD',cls:'h'},
+];
+const ticker = document.getElementById('ticker-inner');
+const items = [...STOCKS,...STOCKS].map(s =>
+  `<div class="tick-item"><span class="tick-sym">${s.sym}</span><span class="tick-price">${s.price}</span><span class="tick-sig ${s.cls}">${s.sig}</span></div>`
+).join('');
+ticker.innerHTML = items;
+
+// ── CANVAS HUD ──
+const canvas = document.getElementById('hud-canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const cx = W / 2, cy = H / 2;
+
+let t = 0;
+
+// Candlestick data (pre-seeded)
+const candles = Array.from({length:36},(_,i)=>({
+  h: 10 + Math.random()*18,
+  b: 4 + Math.random()*10,
+  green: Math.random()>0.42,
+}));
+const barData = Array.from({length:48},(_,i)=>0.2+Math.random()*0.8);
+
+function hex(color,alpha){
+  const r=parseInt(color.slice(1,3),16);
+  const g=parseInt(color.slice(3,5),16);
+  const b=parseInt(color.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function drawFrame(){
+  ctx.clearRect(0,0,W,H);
+
+  // ── Background glow ──
+  const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,230);
+  bg.addColorStop(0,'rgba(0,40,90,0.35)');
+  bg.addColorStop(0.5,'rgba(0,15,40,0.2)');
+  bg.addColorStop(1,'rgba(4,6,15,0)');
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,W,H);
+
+  // ── OUTER DASHED RING (slow rotate) ──
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(t*0.12);
+  ctx.strokeStyle='rgba(0,212,255,0.25)';
+  ctx.lineWidth=1;
+  ctx.setLineDash([3,9]);
+  ctx.beginPath();ctx.arc(0,0,210,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // ── OUTER TICK RING ──
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(t*0.05);
+  for(let i=0;i<120;i++){
+    const a=(i/120)*Math.PI*2;
+    const maj=i%10===0, med=i%5===0;
+    const r1=195, r2=maj?180:med?185:189;
+    ctx.strokeStyle=maj?'rgba(0,212,255,0.9)':med?'rgba(0,212,255,0.5)':'rgba(0,212,255,0.2)';
+    ctx.lineWidth=maj?2:1;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);
+    ctx.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // ── MAJOR TICK LABELS ──
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(t*0.05);
+  const labels=['0','30','60','90','120','150','180','210','240','270','300','330'];
+  labels.forEach((lbl,i)=>{
+    const a=(i/12)*Math.PI*2-Math.PI/2;
+    const r=172;
+    ctx.fillStyle='rgba(0,212,255,0.6)';
+    ctx.font='9px Fira Code,monospace';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(lbl,Math.cos(a)*r,Math.sin(a)*r);
+  });
+  ctx.restore();
+
+  // ── CANDLESTICK RING ──
+  for(let i=0;i<candles.length;i++){
+    const a=(i/candles.length)*Math.PI*2-Math.PI/2+t*0.025;
+    const cd=candles[i];
+    const pulse=0.7+Math.sin(t*3+i)*0.15;
+    const color=cd.green?`rgba(0,230,118,${pulse})`:`rgba(255,77,109,${pulse})`;
+
+    ctx.save();
+    ctx.translate(cx+Math.cos(a)*162, cy+Math.sin(a)*162);
+    ctx.rotate(a+Math.PI/2);
+
+    // wick
+    ctx.strokeStyle=cd.green?`rgba(0,230,118,0.4)`:`rgba(255,77,109,0.4)`;
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(0,-cd.h/2-3);ctx.lineTo(0,cd.h/2+3);ctx.stroke();
+
+    // body
+    ctx.fillStyle=color;
+    ctx.fillRect(-2.5,-cd.b/2,5,cd.b);
+    ctx.restore();
+  }
+
+  // ── ARC SEGMENTS ring 2 ──
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(-t*0.09);
+  const segs=10;
+  for(let i=0;i<segs;i++){
+    const sa=(i/segs)*Math.PI*2;
+    const ea=sa+(0.55/segs)*Math.PI*2;
+    const alpha=0.15+((i%3)/3)*0.45;
+    ctx.strokeStyle=`rgba(0,212,255,${alpha})`;
+    ctx.lineWidth=10;
+    ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(0,0,130,sa,ea);ctx.stroke();
+  }
+  ctx.restore();
+
+  // ── INNER BAR RING ──
+  for(let i=0;i<48;i++){
+    const a=(i/48)*Math.PI*2-Math.PI/2;
+    const bv=barData[i];
+    const animated=bv*(0.8+Math.sin(t*1.5+i*0.4)*0.2);
+    const barH=5+animated*22;
+    const r=100;
+
+    ctx.save();
+    ctx.translate(cx+Math.cos(a)*r, cy+Math.sin(a)*r);
+    ctx.rotate(a+Math.PI/2);
+    ctx.fillStyle=`rgba(61,130,255,${0.25+animated*0.5})`;
+    ctx.fillRect(-2,-barH/2,4,barH);
+    ctx.restore();
+  }
+
+  // ── MIDDLE CIRCLE ──
+  ctx.strokeStyle='rgba(0,212,255,0.3)';
+  ctx.lineWidth=1;
+  ctx.setLineDash([2,6]);
+  ctx.beginPath();ctx.arc(cx,cy,75,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // ── CENTER GLOW ──
+  const pulse=0.5+Math.sin(t*2.2)*0.2;
+  const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,70);
+  glow.addColorStop(0,`rgba(0,212,255,${pulse*0.7})`);
+  glow.addColorStop(0.4,`rgba(0,80,200,${pulse*0.35})`);
+  glow.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=glow;
+  ctx.beginPath();ctx.arc(cx,cy,70,0,Math.PI*2);ctx.fill();
+
+  // ── CENTER RING ──
+  ctx.strokeStyle='rgba(0,212,255,0.9)';
+  ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(cx,cy,52,0,Math.PI*2);ctx.stroke();
+
+  // ── CENTER FILL ──
+  ctx.fillStyle='rgba(4,6,26,0.92)';
+  ctx.beginPath();ctx.arc(cx,cy,50,0,Math.PI*2);ctx.fill();
+
+  // ── ROTATING INNER ARC ──
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(t*0.6);
+  ctx.strokeStyle='rgba(0,230,118,0.6)';
+  ctx.lineWidth=2;
+  ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(0,0,50,-0.3,1.2);ctx.stroke();
+  ctx.restore();
+
+  // ── CENTER TEXT ──
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+
+  ctx.fillStyle='#00E676';
+  ctx.font='bold 18px Fira Code,monospace';
+  ctx.fillText('BUY',cx,cy-10);
+
+  ctx.fillStyle='rgba(0,212,255,0.8)';
+  ctx.font='11px Fira Code,monospace';
+  ctx.fillText('74 / 100',cx,cy+8);
+
+  ctx.fillStyle='rgba(148,163,184,0.6)';
+  ctx.font='8px Fira Code,monospace';
+  ctx.fillText('TCS.NS',cx,cy+24);
+
+  // ── FLOATING DATA BUBBLES ──
+  const bubbles=[
+    {angle:-0.8,r:240,label:'RSI',val:'38.7',col:'#00E676'},
+    {angle:0.3,r:238,label:'MACD',val:'−51.2',col:'#FF4D6D'},
+    {angle:1.4,r:242,label:'ADX',val:'26.4',col:'rgba(148,163,184,0.9)'},
+    {angle:2.5,r:240,label:'BB%',val:'30.9%',col:'rgba(148,163,184,0.9)'},
+    {angle:3.6,r:238,label:'SMA50',val:'₹2,431',col:'rgba(148,163,184,0.9)'},
+    {angle:4.7,r:240,label:'Score',val:'74/100',col:'#00D4FF'},
+    {angle:5.6,r:238,label:'Vol',val:'0.49×',col:'rgba(148,163,184,0.9)'},
+  ];
+
+  bubbles.forEach(b=>{
+    const bx=cx+Math.cos(b.angle)*b.r;
+    const by=cy+Math.sin(b.angle)*b.r;
+    // bubble bg
+    ctx.fillStyle='rgba(13,19,38,0.85)';
+    ctx.strokeStyle='rgba(255,255,255,0.07)';
+    ctx.lineWidth=1;
+    const bw=60, bh=32;
+    roundRect(ctx,bx-bw/2,by-bh/2,bw,bh,5);
+    // label
+    ctx.fillStyle='rgba(100,116,139,0.9)';
+    ctx.font='7px Fira Code,monospace';
+    ctx.textAlign='center';
+    ctx.fillText(b.label,bx,by-6);
+    // value
+    ctx.fillStyle=b.col;
+    ctx.font='10px Fira Code,monospace';
+    ctx.fillText(b.val,bx,by+7);
+  });
+
+  // ── CONNECTION LINES from bubbles to ring ──
+  ctx.strokeStyle='rgba(0,212,255,0.15)';
+  ctx.lineWidth=0.5;
+  bubbles.forEach(b=>{
+    const bx=cx+Math.cos(b.angle)*b.r;
+    const by=cy+Math.sin(b.angle)*b.r;
+    const rx=cx+Math.cos(b.angle)*198;
+    const ry=cy+Math.sin(b.angle)*198;
+    ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(rx,ry);ctx.stroke();
+  });
+
+  t+=0.015;
+  requestAnimationFrame(drawFrame);
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);
+  ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);
+  ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);
+  ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);
+  ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+  ctx.fill();ctx.stroke();
+}
+
+drawFrame();
+</script>
+</body>
+</html>

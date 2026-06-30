@@ -1,0 +1,50 @@
+# ── Node ──────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log
+.pnp
+.pnp.js
+
+# ── Next.js ───────────────────────────────────────────────
+.next/
+out/
+build/
+
+# ── Python ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+.venv/
+venv/
+env/
+dist/
+*.egg-info/
+
+# ── ML Models (large binary files) ───────────────────────
+ml-backend/models/*.pkl
+ml-backend/models/*.keras
+ml-backend/models/*.h5
+ml-backend/models/*.joblib
+# Keep the models/ directory itself
+!ml-backend/models/.gitkeep
+
+# ── Environment files ──────────────────────────────────────
+.env
+.env.local
+.env.production
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ── OS / Editor ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── Logs ──────────────────────────────────────────────────
+logs/
+*.log
